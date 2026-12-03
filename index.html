@@ -323,6 +323,8 @@ html.has-cursor,html.has-cursor body,html.has-cursor a,html.has-cursor button{cu
 #m-close{margin-left:auto;text-decoration:underline;text-underline-offset:4px;letter-spacing:.14em}
 #m-close:hover{color:var(--accent-ink)}
 #m-title{font-weight:430;font-size:clamp(2rem,5vw,3.8rem);line-height:1.02;letter-spacing:-.015em;margin-bottom:1.8rem}
+#m-meta{display:none;margin-top:-1.2rem;margin-bottom:1.8rem;color:var(--ink-60)}
+#m-meta.on{display:block}
 .modal-body{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
 .m-figbox{
   aspect-ratio:4/3;border:1px solid var(--ink);overflow:hidden;
@@ -514,8 +516,8 @@ html.cur-view #cursor-tag span{opacity:1;transform:scale(1)}
           <span class="cap-plus"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 0v14M0 7h14" stroke="currentColor" stroke-width="1.2"/></svg></span>
         </button>
         <div class="cap-body" id="cap-1"><div class="cap-inner"><div class="cap-inner-pad">
-          <p>APIs REST con autenticación, validaciones y capas separadas. Uso sobre todo FastAPI con SQLAlchemy y NestJS. También tengo base en Java con Hibernate.</p>
-          <p class="cap-tags mono">Python · FastAPI · SQLAlchemy · NestJS · JWT · Java</p>
+          <p>APIs REST con autenticación, validaciones y capas separadas. Uso sobre todo FastAPI con SQLAlchemy y NestJS. También tengo base en Java con Hibernate. Escribo pruebas con pytest antes de dar una función por terminada.</p>
+          <p class="cap-tags mono">Python · FastAPI · SQLAlchemy · NestJS · pytest · JWT · Java</p>
         </div></div></div>
       </div>
 
@@ -569,7 +571,7 @@ html.cur-view #cursor-tag span{opacity:1;transform:scale(1)}
     <div class="studio">
       <div class="studio-txt">
         <h3 class="rv">Estudiante de Ingeniería Informática.</h3>
-        <p class="rv">Estudio en la Univerisad Tecnológica de La Habana Cuaje y me enfoco en backend, APIs y herramientas de terminal y escritorio. Trabajo sobre todo con Python y TypeScript, y tengo base en Java y C.</p>
+        <p class="rv">Estudio en la Universidad Tecnológica de La Habana (CUJAE) y me enfoco en backend, APIs y herramientas de terminal y escritorio. Trabajo sobre todo con Python y TypeScript, y tengo base en Java y C.</p>
         <p class="rv">Prefiero llevar pocos proyectos a la vez y completos, desde el modelo de datos hasta la interfaz.</p>
         <dl class="studio-data mono rv">
           <div><dt>Base</dt><dd>La Habana, CU</dd></div>
@@ -644,6 +646,7 @@ html.cur-view #cursor-tag span{opacity:1;transform:scale(1)}
       <button id="m-close" class="mono" type="button">Cerrar</button>
     </div>
     <h3 id="m-title"></h3>
+    <div id="m-meta" class="mono"></div>
     <div class="modal-body">
       <div class="m-figbox"><img id="m-img" src="" alt=""></div>
       <div>
@@ -672,13 +675,15 @@ html.cur-view #cursor-tag span{opacity:1;transform:scale(1)}
 const EMAIL = 'JonathanFalconCoutin@proton.me';
 const PROJECTS = [
   {t:'Gestión de Postas', cat:'Web app · En desarrollo', y:'2026', img:'img/SGP.png',
-   d:'Sistema web para gestionar las postas y los turnos del personal de seguridad y protección de la universidad. API en FastAPI con SQLAlchemy y PostgreSQL, interfaz en Vue 3 y cliente móvil en desarrollo.',
+   d:'Sistema web para planificar y controlar las guardias de seguridad de la universidad. Tiene dos módulos: el operativo de ASP (postas, turnos, guardias y novedades) y el de guardias de cuadros (planes mensuales con flujo de aprobación, franjas, feriados e incidencias), con un panel común, reportes exportables y auditoría en ambos. API en FastAPI con SQLAlchemy async y PostgreSQL, interfaz en Vue 3 con Vuetify y cliente móvil en desarrollo.',
+   m:'315 pruebas automáticas · 5 tipos de importación · 2 módulos operativos',
    pts:[
-     'Auditoría de cambios en base de datos con un hook before_flush de SQLAlchemy.',
-     'Arquitectura por capas con persistencia vía ORM, diseñada y defendida como proyecto de Diseño de Software.',
-     'Cliente móvil en Flutter con sincronización offline (patrón outbox e identificadores UUID generados en el cliente).'
+     'Importación desde Excel en cinco formatos (ASP, cuadros, cargos, postas y turnos): plantilla descargable, vista previa fila a fila y Excel de errores para corregir y reintentar. Nunca se importa a medias ni se sobrescribe un registro existente.',
+     '315 pruebas automáticas con pytest que cubren la API completa sobre SQLite, para detectar regresiones sin depender de PostgreSQL.',
+     'Auditoría de cada cambio con listeners de SQLAlchemy (before_flush y after_flush_postexec) y vista de diferencias campo a campo.',
+     'Arquitectura por capas (routers → services → models) con las reglas de negocio centralizadas: estados, cupo por turno, turnos que cruzan la medianoche y cierre de guardias a las 24 h.'
    ],
-   s:'Python · FastAPI · SQLAlchemy · PostgreSQL · Vue 3 · Flutter',
+   s:'Python · FastAPI · SQLAlchemy · PostgreSQL · Alembic · pytest · Vue 3 · Vuetify · JWT',
    repo:'https://github.com/KamiSama0110/Sistema-de-Gestion-De-Postas-SGP'},
   {t:'Desktop Manager', cat:'TUI · Linux', y:'2026', img:'img/DesktopManager.png',
    d:'Gestor de AppImages para Linux con interfaz de terminal. Instala cada AppImage en ~/.local/bin, genera su ícono y su archivo .desktop para que aparezca en el menú de aplicaciones, y lo desinstala limpiando todo.',
@@ -914,6 +919,7 @@ const mCat = document.getElementById('m-cat'), mYear = document.getElementById('
       mTitle = document.getElementById('m-title'), mImg = document.getElementById('m-img'),
       mDesc = document.getElementById('m-desc'), mStack = document.getElementById('m-stack'),
       mRepo = document.getElementById('m-repo'), mFig = document.getElementById('m-fig'),
+      mMeta = document.getElementById('m-meta'),
       mPts = document.getElementById('m-pts'), mClose = document.getElementById('m-close');
 let lastFocus = null;
 
@@ -931,6 +937,8 @@ function openModal(i){
   mDesc.textContent = p.d;
   mPts.innerHTML = '';
   (p.pts || []).forEach(t=>{ const li = document.createElement('li'); li.textContent = t; mPts.appendChild(li); });
+  mMeta.textContent = p.m || '';
+  mMeta.classList.toggle('on', Boolean(p.m));
   mStack.textContent = p.s;
   mRepo.href = p.repo;
   mFig.textContent = `Fig. 0${i+1} — ${p.t}`;
